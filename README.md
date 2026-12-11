@@ -152,31 +152,38 @@ records:
         apiKeyEnv: WORKBUDDY_GATEWAY_API_KEY
         api: openai-completions
         baseURL: http://127.0.0.1:7863/v1
+        defaultInput: [text, image]
         models:
           - id: cn:deepseek-v4-pro
             name: DeepSeek V4 Pro (WorkBuddy)
             contextWindow: 1000000
             maxTokens: 32768
+            input: [text, image]
           - id: cn:deepseek-v4.1-flash
             name: DeepSeek V4.1 Flash (WorkBuddy)
             contextWindow: 1000000
             maxTokens: 32768
+            input: [text, image]
           - id: cn:glm-5.3
             name: GLM 5.3 (WorkBuddy)
             contextWindow: 1000000
             maxTokens: 32768
+            input: [text, image]
           - id: cn:kimi-k3-1
             name: Kimi K3.1 (WorkBuddy)
             contextWindow: 1000000
             maxTokens: 32768
+            input: [text, image]
           - id: cn:minimax-m3.1-flash
             name: MiniMax M3.1 Flash (WorkBuddy)
             contextWindow: 1000000
             maxTokens: 32768
+            input: [text, image]
           - id: cn:hy4std
             name: Hunyuan 4 (WorkBuddy)
             contextWindow: 960000
             maxTokens: 32768
+            input: [text, image]
 ```
 
 说明：
@@ -184,6 +191,7 @@ records:
 - `id` 是网关的模型名，`name` 是 DSH 模型选择器里显示的文字；
 - **`cn:` 前缀不是装饰**：网关用它区分国内/国际账号池，去掉或写错会路由不到；
 - 手工声明的路由**必须写 `models`**（不写就一个模型都不会出现在选择器里）。`contextWindow` / `maxTokens` 可以省略，默认 262,144 / 32,768，但强烈建议按实际能力显式写出来——默认窗口对 1M 上下文的模型是浪费，对 128k 的模型又可能误判溢出；
+- **要支持粘贴图片，必须写 `input: [text, image]`**（或 provider 级 `defaultInput`）。pi-ai 对手工声明的模型缺省只认文本，不声明就会在附件阶段被拒，界面上表现为"上传图片按钮不可用/发送不了图"；
 - 改完 `cordis.patch.yml` 后 DSH 会热重载（`dsh-hmr` 监听该文件），不需要重启应用。
 
 ---
@@ -242,6 +250,7 @@ prompt tokens + maxTokens > contextWindow  →  直接报 context overflow，请
 | 切换模型后报 401，但 DeepSeek 模型正常 | 只有新增 provider 的密钥没生效 | 检查 `refs:` 名字拼写；改完无需重启 |
 | 面板打不开 | 网关没启动 / 端口被占 | 查 `Get-NetTCPConnection -LocalPort 7863` |
 | 模型选择器里看不到 WorkBuddy | 配置未热加载，或 YAML 写错导致整段被拒 | 刷新页面；检查 `cordis.patch.yml` 缩进 |
+| 发不了图片 / 上传按钮灰掉 | 模型条目没声明 `input: [text, image]`，pi-ai 缺省只认文本 | 补 `input`（或 provider 级 `defaultInput`）；以 `/panel/api/models` 的 `supports_images` 判断该模型是否真支持 |
 
 ---
 
